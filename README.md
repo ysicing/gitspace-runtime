@@ -24,7 +24,7 @@ VS Code Desktop 的远端 Server 由客户端安装到 HOME 后随 PVC 保留；
 
 每次镜像构建都获取安装时的最新版本：
 
-- 基础系统使用 `mcr.microsoft.com/devcontainers/base:ubuntu`，apt 安装发行版仓库中的最新软件包。
+- 基础系统使用 `mcr.microsoft.com/devcontainers/base:ubuntu`，通过腾讯云 Ubuntu 镜像源安装系统软件包。
 - Node.js 使用 NodeSource 的 `setup_lts.x`，自动跟随最新 LTS。
 - 默认只安装 Claude Code 和 Codex CLI，使用 npm 的 `@latest`。
 - code-server 使用官方安装脚本获取最新稳定版。

@@ -27,6 +27,16 @@ RUN echo "export LC_ALL=C.UTF-8" >> ~/.bashrc && \
     echo "export LANGUAGE=C.UTF-8" >> ~/.bashrc && \
     . ~/.bashrc;
 
+# 将 Ubuntu 系统仓库切换到腾讯云镜像源，保留上游的发行版和签名配置。
+RUN set -e; \
+    for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
+        [ -f "$source" ] || continue; \
+        sed -Ei \
+            -e 's@https?://([[:alnum:]-]+\.)?(archive|security)\.ubuntu\.com/ubuntu@https://mirrors.cloud.tencent.com/ubuntu@g' \
+            -e 's@https?://ports\.ubuntu\.com/ubuntu-ports@https://mirrors.cloud.tencent.com/ubuntu-ports@g' \
+            "$source"; \
+    done
+
 # 安装通用基础工具
 RUN apt-get update && apt-get install -y \
     # 版本控制
