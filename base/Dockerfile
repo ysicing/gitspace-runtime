@@ -84,7 +84,6 @@ RUN curl -fsSL --retry 3 https://deb.nodesource.com/setup_lts.x -o /tmp/setup-no
 RUN npm install -g --prefer-online \
     @anthropic-ai/claude-code@latest \
     @openai/codex@latest \
-    @trailhq/trail-code \
     && claude --version \
     && codex --version \
     && npm cache clean --force
@@ -134,8 +133,6 @@ RUN chmod +x /usr/local/gitspace/scripts/common/*.sh
 # 设置环境变量
 ENV GITSPACE_SCRIPTS_DIR=/usr/local/gitspace/scripts
 ENV PATH=$PATH:/usr/local/gitspace/scripts/common
-# 禁用GRAFT STATUSLINE
-ENV GRAFT_NO_STATUSLINE=1
 
 # 切换到非 root 用户
 USER vscode
