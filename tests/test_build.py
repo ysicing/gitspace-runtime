@@ -68,14 +68,12 @@ class BuildTest(unittest.TestCase):
     def test_ai_install_requests_latest_versions_online(self):
         result = self.install_ai_tools()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(
-            self.commands()[0],
-            [
-                "npm", "install", "-g", "--prefer-online",
-                "@anthropic-ai/claude-code@latest",
-                "@openai/codex@latest",
-            ],
-        )
+        # 前缀固定为强制在线解析；Claude Code 与 Codex 必须取 latest，
+        # 其余附加的 npm 包不限定，避免每增加一个工具就要改本断言。
+        install = self.commands()[0]
+        self.assertEqual(install[:4], ["npm", "install", "-g", "--prefer-online"])
+        self.assertIn("@anthropic-ai/claude-code@latest", install[4:])
+        self.assertIn("@openai/codex@latest", install[4:])
         self.assertEqual(
             [command[0] for command in self.commands()], ["npm", "claude", "codex", "npm"]
         )

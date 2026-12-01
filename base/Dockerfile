@@ -49,7 +49,18 @@ RUN apt-get update && apt-get install -y \
     jq \
     # envsubst
     gettext-base \
+    # 会话保持（SSH 断线后 agent 继续运行）
+    tmux \
+    # agent 代码搜索依赖 rg
+    ripgrep fd-find \
+    # 解压与压缩工具
+    unzip zip xz-utils bzip2 \
+    # 原生 npm 模块与脚本所需的编译和 Python 环境
+    build-essential python3 python3-pip python3-venv \
+    # 通过 SSH 地址克隆仓库
+    openssh-client \
     # 清理
+    && ln -sf "$(command -v fdfind)" /usr/local/bin/fd \
     && git lfs install \
     && update-ca-certificates \
     && git --version \
@@ -73,9 +84,17 @@ RUN curl -fsSL --retry 3 https://deb.nodesource.com/setup_lts.x -o /tmp/setup-no
 RUN npm install -g --prefer-online \
     @anthropic-ai/claude-code@latest \
     @openai/codex@latest \
+    @trailhq/trail-code \
     && claude --version \
     && codex --version \
     && npm cache clean --force
+
+# 安装 rtk（降低 AI CLI 读取命令输出的 token 消耗）
+# 装到 /usr/local/bin：HOME 由 PVC 挂载覆盖，~/.local/bin 中的二进制不会保留
+RUN curl -fsSL --retry 3 https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh -o /tmp/install-rtk.sh \
+    && RTK_INSTALL_DIR=/usr/local/bin sh /tmp/install-rtk.sh \
+    && rm /tmp/install-rtk.sh \
+    && rtk --version
 
 # 创建 vscode 用户（UID/GID: 1000，与 Docker 实现对齐）
 RUN if ! id -u vscode > /dev/null 2>&1; then \
@@ -115,6 +134,8 @@ RUN chmod +x /usr/local/gitspace/scripts/common/*.sh
 # 设置环境变量
 ENV GITSPACE_SCRIPTS_DIR=/usr/local/gitspace/scripts
 ENV PATH=$PATH:/usr/local/gitspace/scripts/common
+# 禁用GRAFT STATUSLINE
+ENV GRAFT_NO_STATUSLINE=1
 
 # 切换到非 root 用户
 USER vscode

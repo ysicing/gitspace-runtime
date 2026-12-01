@@ -51,9 +51,12 @@ class RuntimeTest(unittest.TestCase):
         command.chmod(0o755)
 
     def shell(self, script, *, success=True, **environment):
+        # 显式关闭 stdin：脚本打桩里的 `cat >/dev/null` 会读取继承的 stdin，
+        # 在 stdin 不关闭的环境（如终端、agent）中会一直阻塞。
         result = subprocess.run(
             ["bash", "-c", script],
             env={**self.env, **environment},
+            stdin=subprocess.DEVNULL,
             text=True,
             capture_output=True,
             cwd=self.home,
