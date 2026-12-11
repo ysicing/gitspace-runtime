@@ -117,7 +117,7 @@ start_code_server() {
     mkdir -p "$config_dir"
 
     node "${GITSPACE_SCRIPTS_DIR:-/usr/local/gitspace/scripts}/vscode/prepare-config.cjs" \
-        "$(command -v code-server)" "$HOME_DIR" "$IDE_PORT"
+        "$HOME_DIR" "$IDE_PORT"
 
     log_success "=========================================="
     log_success "Gitspace VSCode Web Initialization Completed"

@@ -1,9 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { createRequire } = require('node:module')
+const yaml = require('js-yaml')
 
-const [codeServer, home, port] = process.argv.slice(2)
-const yaml = createRequire(fs.realpathSync(codeServer))('js-yaml')
+const [home, port] = process.argv.slice(2)
 const directory = path.join(home, '.config/code-server')
 const configPath = path.join(directory, 'config.yaml')
 const runtimePath = path.join(directory, '.gitspace-runtime.yaml')

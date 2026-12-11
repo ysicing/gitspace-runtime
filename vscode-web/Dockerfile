@@ -43,6 +43,10 @@ COPY vscode-web/scripts/*.sh /usr/local/gitspace/scripts/vscode/
 COPY vscode-web/scripts/*.py vscode-web/scripts/*.cjs /usr/local/gitspace/scripts/vscode/
 RUN chmod +x /usr/local/gitspace/scripts/vscode/*.sh
 
+# 配置脚本依赖自己的 YAML 解析器，避免依赖 code-server 的安装布局。
+RUN npm install --prefix /usr/local/gitspace/scripts/vscode \
+    --no-save --no-package-lock --ignore-scripts --no-audit --no-fund js-yaml@5.6.0
+
 # 复制脚本到系统路径
 COPY vscode-web/gitspace-init.sh /usr/local/bin/gitspace-init.sh
 COPY vscode-web/gitspace-run.sh /usr/local/bin/gitspace-run.sh
@@ -55,6 +59,13 @@ RUN mkdir -p /opt/gitspace-vscode/.config/code-server \
 
 # 切换到 vscode 用户（在安装扩展前切换）
 USER vscode
+
+# 用运行用户生成配置，构建时验证脚本及其镜像内依赖。
+RUN test_home="$(mktemp -d)" \
+    && mkdir -p "$test_home/.config/code-server" \
+    && node /usr/local/gitspace/scripts/vscode/prepare-config.cjs "$test_home" 8089 \
+    && test -s "$test_home/.config/code-server/.gitspace-runtime.yaml" \
+    && rm -rf "$test_home"
 
 # 预装 VSCode 扩展到预构建目录
 RUN if [ -n "${VSCODE_EXTENSIONS}" ]; then \
